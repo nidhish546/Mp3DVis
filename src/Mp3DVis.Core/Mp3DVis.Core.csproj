@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- netstandard2.0 is the enforcement mechanism for the layer boundary:
+         you physically CANNOT add a reference to Mission Planner, WinForms or
+         WebView2 here, so the flight-data layer stays testable forever. -->
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Mp3DVis.Core</AssemblyName>
+    <RootNamespace>Mp3DVis.Core</RootNamespace>
+  </PropertyGroup>
+</Project>

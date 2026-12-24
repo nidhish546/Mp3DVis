@@ -1,0 +1,21 @@
+<Project>
+  <!--
+    Every build gets a unique assembly version (1.0.YYDDD.<half-seconds of day>).
+
+    WHY: Mission Planner's plugin resolver (PluginLoader.LoadFromSameFolder) searches the
+    WHOLE Mission Planner folder recursively and takes the first DLL whose full name
+    matches. With a constant 1.0.0.0 version, a stale Mp3DVis.Core.dll / Render.Web.dll in
+    any sub-folder (an old backup, an old plugins\web layout, ...) can be loaded instead of
+    the new one -> MissingFieldException / MissingMethodException at start-up. A unique
+    version makes stale copies non-matching, so only the freshly deployed files can bind.
+  -->
+  <PropertyGroup>
+    <Mp3DBuildYYDDD>$([System.DateTime]::UtcNow.ToString("yy"))$([System.DateTime]::UtcNow.DayOfYear.ToString("000"))</Mp3DBuildYYDDD>
+    <Mp3DBuildRev>$([System.Math]::Floor($([MSBuild]::Divide($([System.DateTime]::UtcNow.TimeOfDay.TotalSeconds), 2))))</Mp3DBuildRev>
+    <AssemblyVersion>1.0.$(Mp3DBuildYYDDD).$(Mp3DBuildRev)</AssemblyVersion>
+    <FileVersion>1.0.$(Mp3DBuildYYDDD).$(Mp3DBuildRev)</FileVersion>
+    <InformationalVersion>1.0.$(Mp3DBuildYYDDD).$(Mp3DBuildRev)</InformationalVersion>
+    <Company>Mp3DVis</Company>
+    <Product>Mp3DVis 3D Flight View for Mission Planner</Product>
+  </PropertyGroup>
+</Project>

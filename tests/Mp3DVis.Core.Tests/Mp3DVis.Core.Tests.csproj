@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Dependency-free self-checking test runner for Mp3DVis.Core (no test framework
+       packages needed, so it builds offline): dotnet run -c Release -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Mp3DVis.Core\Mp3DVis.Core.csproj" />
+  </ItemGroup>
+</Project>

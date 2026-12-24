@@ -1,0 +1,30 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+/deploy/
+/deploy_backup/
+/build-deploy.log
+
+# IDE and user files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Packages and release archives (attach these to a GitHub Release instead)
+/*.zip
+
+# Offline map packs: large and specific to one area
+/src/Mp3DVis.Render.Web/web/packs/
+
+# Python and test output
+__pycache__/
+*.pyc
+.venv/
+shot_*.png
+
+# Operating system
+Thumbs.db
+Desktop.ini
+.DS_Store

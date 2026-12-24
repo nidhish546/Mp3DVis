@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Mp3DVis.Standalone</AssemblyName>
+    <RootNamespace>Mp3DVis.Standalone</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mp3DVis.Core\Mp3DVis.Core.csproj" />
+    <ProjectReference Include="..\Mp3DVis.Render.Web\Mp3DVis.Render.Web.csproj" />
+  </ItemGroup>
+
+  <!-- Web payload + aircraft model copied next to the EXE. -->
+  <ItemGroup>
+    <Content Include="..\Mp3DVis.Render.Web\web\**\*.*"
+             Link="web\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\aircraft.glb" Link="web\assets\aircraft.glb"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\aircraft.json" Link="web\assets\aircraft.json"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

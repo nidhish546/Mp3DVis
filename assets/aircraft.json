@@ -1,0 +1,69 @@
+{
+  "span_m": 3.0,
+  "length_m": 1.38,
+  "height_m": 0.5159,
+  "wheel_contact_y_m": -0.1949,
+  "ground_offset_m": 0.1949,
+  "rotor_diameter_m": 0.48,
+  "pusher_diameter_m": 0.375,
+  "boom_track_m": 0.87,
+  "triangles": 19748,
+  "glb_bytes": 544684,
+  "convention": {
+    "forward": "-Z",
+    "up": "+Y",
+    "starboard": "+X",
+    "units": "metres",
+    "origin": "CG at wing quarter-chord"
+  },
+  "animated_nodes": {
+    "rotor_fl": {
+      "spin_axis": "+Y",
+      "sense": "CCW"
+    },
+    "rotor_fr": {
+      "spin_axis": "+Y",
+      "sense": "CW"
+    },
+    "rotor_rl": {
+      "spin_axis": "+Y",
+      "sense": "CW"
+    },
+    "rotor_rr": {
+      "spin_axis": "+Y",
+      "sense": "CCW"
+    },
+    "prop_pusher": {
+      "spin_axis": "+Z",
+      "sense": "CW"
+    },
+    "aileron_l": {
+      "hinge_axis": "+X"
+    },
+    "aileron_r": {
+      "hinge_axis": "+X"
+    },
+    "elevator": {
+      "hinge_axis": "+X"
+    },
+    "rudder_l": {
+      "hinge_axis": "+Y"
+    },
+    "rudder_r": {
+      "hinge_axis": "+Y"
+    },
+    "gimbal_yaw": {
+      "axis": "+Y"
+    },
+    "gimbal_pitch": {
+      "axis": "+X"
+    }
+  },
+  "disc_nodes": [
+    "rotor_fl_disc",
+    "rotor_fr_disc",
+    "rotor_rl_disc",
+    "rotor_rr_disc",
+    "prop_pusher_disc"
+  ]
+}

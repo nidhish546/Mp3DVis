@@ -1,0 +1,172 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<!-- Mission Planner 1.3.83 targets net472 (verified against the
+         MissionPlanner1.3.83 source tag), so this matches exactly. -->
+		<TargetFramework>net472</TargetFramework>
+		<OutputType>Library</OutputType>
+		<AssemblyName>Mp3DVis.Plugin</AssemblyName>
+		<RootNamespace>Mp3DVis.Plugin</RootNamespace>
+		<LangVersion>latest</LangVersion>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+	</PropertyGroup>
+
+  <!-- ===================================================================
+       MISSION PLANNER LOCATION - auto-detected.
+
+       Probes the usual install locations for MissionPlanner.exe. Override
+       from the command line if yours lives somewhere else:
+           dotnet build ... -p:MissionPlannerDir="D:\My\Path\Mission Planner"
+       or set the MissionPlannerDir environment variable (MSBuild reads it).
+       =================================================================== -->
+  <PropertyGroup>
+    <MissionPlannerDir Condition="'$(MissionPlannerDir)' == '' AND Exists('C:\Program Files (x86)\Mission Planner\MissionPlanner.exe')">C:\Program Files (x86)\Mission Planner</MissionPlannerDir>
+    <MissionPlannerDir Condition="'$(MissionPlannerDir)' == '' AND Exists('C:\Program Files\Mission Planner\MissionPlanner.exe')">C:\Program Files\Mission Planner</MissionPlannerDir>
+    <MissionPlannerDir Condition="'$(MissionPlannerDir)' == '' AND Exists('D:\Program Files (x86)\Mission Planner\MissionPlanner.exe')">D:\Program Files (x86)\Mission Planner</MissionPlannerDir>
+    <MissionPlannerDir Condition="'$(MissionPlannerDir)' == '' AND Exists('D:\Program Files\Mission Planner\MissionPlanner.exe')">D:\Program Files\Mission Planner</MissionPlannerDir>
+    <MissionPlannerDir Condition="'$(MissionPlannerDir)' == '' AND Exists('E:\Program Files (x86)\Mission Planner\MissionPlanner.exe')">E:\Program Files (x86)\Mission Planner</MissionPlannerDir>
+    <MissionPlannerDir Condition="'$(MissionPlannerDir)' == '' AND Exists('E:\Program Files\Mission Planner\MissionPlanner.exe')">E:\Program Files\Mission Planner</MissionPlannerDir>
+    <MissionPlannerDir Condition="'$(MissionPlannerDir)' == '' AND Exists('$(ProgramFiles)\Mission Planner\MissionPlanner.exe')">$(ProgramFiles)\Mission Planner</MissionPlannerDir>
+    <MissionPlannerDir Condition="'$(MissionPlannerDir)' == '' AND Exists('F:\Missionplanner\MissionPlanner.exe')">F:\Missionplanner</MissionPlannerDir>
+  </PropertyGroup>
+
+  <!-- Fail with ONE clear message naming the problem, instead of ~20
+       cascading CS0246/CS0103 errors that hide the real cause. An
+       unresolved <Reference> is only an MSBuild WARNING, so without this
+       target the build "fails" with misleading C# errors. -->
+  <Target Name="VerifyMissionPlannerReference" BeforeTargets="BeforeBuild">
+    <Error Condition="'$(MissionPlannerDir)' == ''"
+           Text="Mission Planner not found. Could not locate MissionPlanner.exe in any standard install folder. Find it with:  where /R C:\ MissionPlanner.exe   then build with:  dotnet build -p:MissionPlannerDir=&quot;YOUR\PATH&quot;" />
+    <Error Condition="!Exists('$(MissionPlannerDir)\MAVLink.dll')"
+           Text="MAVLink.dll not found in '$(MissionPlannerDir)'. This assembly provides the MAVLink type used by MissionPlannerTelemetrySource.cs." />
+    <Error Condition="!Exists('$(MissionPlannerDir)\MissionPlanner.ArduPilot.dll')"
+           Text="MissionPlanner.ArduPilot.dll not found in '$(MissionPlannerDir)'. This assembly provides CurrentState (its namespace is 'MissionPlanner' but it does NOT live in MissionPlanner.exe)." />
+    <Message Importance="high" Text="Mp3DVis: using Mission Planner at $(MissionPlannerDir)" />
+  </Target>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mp3DVis.Core\Mp3DVis.Core.csproj" />
+    <ProjectReference Include="..\Mp3DVis.Render.Web\Mp3DVis.Render.Web.csproj" />
+  </ItemGroup>
+
+  <!-- ===================================================================
+       Mission Planner assemblies.
+       <Private>false</Private> on every one: these must NOT be copied to
+       the output, or Mission Planner loads a second copy of itself.
+
+       Note which assembly supplies what - namespace does NOT match DLL:
+         MissionPlanner.exe             -> MissionPlanner.Plugin.Plugin,
+                                           MissionPlanner.Plugin.PluginHost,
+                                           MissionPlanner.Controls.*
+         MAVLink.dll                    -> MAVLink, MAVLink.MAV_CMD
+         MissionPlanner.ArduPilot.dll   -> CurrentState  (namespace
+                                           'MissionPlanner', different DLL)
+       =================================================================== -->
+  <ItemGroup>
+	  
+	  
+    <Reference Include="MissionPlanner">
+      <HintPath>$(MissionPlannerDir)\MissionPlanner.exe</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+	<Reference Include="Interfaces">
+	  <HintPath>$(MissionPlannerDir)\Interfaces.dll</HintPath>
+      <Private>false</Private>
+	</Reference>
+
+    <!-- ADDED: provides the MAVLink type (MissionPlannerTelemetrySource.cs) -->
+    <Reference Include="MAVLink">
+      <HintPath>$(MissionPlannerDir)\MAVLink.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- ADDED: provides CurrentState (MissionPlannerTelemetrySource.cs) -->
+    <Reference Include="MissionPlanner.ArduPilot">
+      <HintPath>$(MissionPlannerDir)\MissionPlanner.ArduPilot.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <Reference Include="MissionPlanner.Utilities"
+               Condition="Exists('$(MissionPlannerDir)\MissionPlanner.Utilities.dll')">
+      <HintPath>$(MissionPlannerDir)\MissionPlanner.Utilities.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- Aliased so its System.Drawing replacement types do not collide with
+         the real System.Drawing used by Mp3DVisPlugin.cs (Size/Point/Color). -->
+    <Reference Include="MissionPlanner.Drawing"
+               Condition="Exists('$(MissionPlannerDir)\MissionPlanner.Drawing.dll')">
+      <HintPath>$(MissionPlannerDir)\MissionPlanner.Drawing.dll</HintPath>
+      <Private>false</Private>
+      <Aliases>MissionPlannerDrawing</Aliases>
+    </Reference>
+
+    <!-- Common transitive dependencies. Referenced only if present. -->
+    <Reference Include="MissionPlanner.Comms"
+               Condition="Exists('$(MissionPlannerDir)\MissionPlanner.Comms.dll')">
+      <HintPath>$(MissionPlannerDir)\MissionPlanner.Comms.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="MissionPlanner.Controls"
+               Condition="Exists('$(MissionPlannerDir)\MissionPlanner.Controls.dll')">
+      <HintPath>$(MissionPlannerDir)\MissionPlanner.Controls.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- Mission Planner's logger: plugin log lines go into MP's own log. -->
+    <Reference Include="log4net">
+      <HintPath>$(MissionPlannerDir)\log4net.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- Needed to compile against PluginHost.FDGMapControl (GMapControl). -->
+    <Reference Include="GMap.NET.WindowsForms">
+      <HintPath>$(MissionPlannerDir)\GMap.NET.WindowsForms.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="GMap.NET.Core">
+      <HintPath>$(MissionPlannerDir)\GMap.NET.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <!-- Ship the whole web payload (Cesium, app JS, aircraft.glb) alongside
+       the DLL so the plugin folder is self-contained. -->
+  <ItemGroup>
+    <Content Include="..\Mp3DVis.Render.Web\web\**\*.*"
+             Link="web\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\aircraft.glb"
+             Link="web\assets\aircraft.glb"
+             CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\aircraft.json"
+             Link="web\assets\aircraft.json"
+             CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- ===================================================================
+       Deployment layout, produced on every build in <repo>\deploy\plugins\ :
+         plugins\Mp3DVis.Plugin.dll         entry point (MP scans plugins\*.dll only)
+         plugins\Mp3DVis\...                 private deps, runtimes\, web\
+       deploy.bat copies this tree into <Mission Planner>\plugins\.
+       =================================================================== -->
+  <Target Name="StageDeployLayout" AfterTargets="Build">
+    <PropertyGroup>
+      <Mp3DDeployRoot>$(MSBuildThisFileDirectory)..\..\deploy\plugins\</Mp3DDeployRoot>
+    </PropertyGroup>
+    <ItemGroup>
+      <_Mp3DEntry Include="$(OutDir)Mp3DVis.Plugin.dll;$(OutDir)Mp3DVis.Plugin.pdb" />
+      <_Mp3DPriv Include="$(OutDir)**\*" Exclude="$(OutDir)Mp3DVis.Plugin.dll;$(OutDir)Mp3DVis.Plugin.pdb;$(OutDir)**\Microsoft.Web.WebView2.Wpf.dll;$(OutDir)**\*.xml" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_Mp3DEntry)" DestinationFolder="$(Mp3DDeployRoot)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_Mp3DPriv)" DestinationFiles="@(_Mp3DPriv->'$(Mp3DDeployRoot)Mp3DVis\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="Mp3DVis: deploy layout staged in $(Mp3DDeployRoot)" />
+  </Target>
+
+</Project>
